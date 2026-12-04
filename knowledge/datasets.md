@@ -418,6 +418,14 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Key columns:** date, stock_id, top_k, top_buy_volume, top_sell_volume
 - **描述:** 每日個股主力集中度；資料區間 2021-06-30 ~ now，星期一至五盤後更新。由當日券商分點資料（TaiwanStockTradingDailyReport）算各券商淨買超（買 − 賣），取前 `top_k` 大買超加總為 `top_buy_volume`、前 `top_k` 大賣超加總為 `top_sell_volume`（正值）；`top_k` 目前固定 15；單位為**股**（非張）
 
+### TaiwanStockDirectorShareholding
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Backer
+- **Required:** `dataset=TaiwanStockDirectorShareholding`, `data_id` (股票代號), `start_date`
+- **Optional:** `end_date`
+- **Key columns:** date, stock_id, title, name, shares_at_appointment, shares_current, shares_pledged, pledge_ratio, related_party_shares, related_party_pledged, related_party_pledge_ratio
+- **描述:** 董監事持股餘額明細表；資料來源公開資訊觀測站（MOPS），資料區間 2013-01 ~ now，每月更新。包含每位董監事的選任時持股、目前持股、設質股數與比例、關係人持股與設質資訊
+
 ## 台股 - 基本面
 
 ### TaiwanStockFinancialStatements
