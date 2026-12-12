@@ -22,9 +22,13 @@ class FakeClient:
         self.trading_result = trading_result if trading_result is not None else []
         self.raise_exc = raise_exc
         self.calls: list[tuple] = []
+        self.periods: list = []
 
-    async def query_dataset(self, dataset, data_id=None, start_date=None, end_date=None):
+    async def query_dataset(
+        self, dataset, data_id=None, start_date=None, end_date=None, period=None
+    ):
         self.calls.append(("query_dataset", dataset, data_id, start_date, end_date))
+        self.periods.append(period)
         if self.raise_exc is not None:
             raise self.raise_exc
         return list(self.query_result)
@@ -105,6 +109,81 @@ async def test_dispatch_query_dataset_markdown(install_fake_client):
     assert "1000.0" in md
     # Header separator.
     assert "---" in md
+
+
+def test_query_dataset_schema_lists_kbar_periods():
+    tool = next(d for d in tools.tool_definitions() if d.name == "query_dataset")
+    period = tool.input_schema["properties"]["period"]
+    assert period["enum"] == ["1min", "5min", "10min", "15min", "30min", "60min"]
+    assert "period" not in tool.input_schema["required"]
+    assert "TaiwanStockKBar" in tool.description
+    assert "TaiwanFuturesKBar" in tool.description
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("dataset", ["TaiwanStockKBar", "TaiwanFuturesKBar"])
+async def test_query_dataset_forwards_kbar_period(install_fake_client, dataset):
+    client = install_fake_client(
+        query_result=[{"date": "2026-12-11", "minute": "09:00:00", "close": 1.0}]
+    )
+    md = await tools.dispatch(
+        "query_dataset",
+        {
+            "dataset": dataset,
+            "data_id": "2330",
+            "start_date": "2026-12-11",
+            "period": "60min",
+        },
+    )
+    assert client.calls[0][1] == dataset
+    assert client.periods == ["60min"]
+    assert "60min" in md
+    assert "09:00:00" in md
+
+
+@pytest.mark.asyncio
+async def test_query_dataset_without_period_sends_none(install_fake_client):
+    client = install_fake_client(query_result=[{"minute": "09:00:00"}])
+    await tools.dispatch(
+        "query_dataset",
+        {"dataset": "TaiwanStockKBar", "data_id": "2330", "start_date": "2026-12-11"},
+    )
+    assert client.periods == [None]
+
+
+@pytest.mark.asyncio
+async def test_query_dataset_period_on_other_dataset_rejected_locally(
+    install_fake_client,
+):
+    client = install_fake_client(query_result=[{"x": 1}])
+    md = await tools.dispatch(
+        "query_dataset",
+        {"dataset": "TaiwanStockPrice", "data_id": "2330", "period": "5min"},
+    )
+    assert client.calls == []  # no API call
+    assert "period" in md
+    assert "TaiwanStockKBar" in md
+    assert "TaiwanFuturesKBar" in md
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("period", ["5m", "1h", "2min", "60MIN"])
+async def test_query_dataset_invalid_period_rejected_locally(
+    install_fake_client, period
+):
+    client = install_fake_client(query_result=[{"x": 1}])
+    md = await tools.dispatch(
+        "query_dataset",
+        {
+            "dataset": "TaiwanFuturesKBar",
+            "data_id": "TX",
+            "start_date": "2026-12-11",
+            "period": period,
+        },
+    )
+    assert client.calls == []
+    assert f"`{period}`" in md
+    assert "1min, 5min, 10min, 15min, 30min, 60min" in md
 
 
 @pytest.mark.asyncio

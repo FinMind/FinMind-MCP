@@ -68,6 +68,30 @@ async def test_query_dataset_sends_token_and_params():
 
 @pytest.mark.asyncio
 @respx.mock
+async def test_query_dataset_sends_period_only_when_given():
+    route = respx.get("https://api.finmindtrade.com/api/v4/data").mock(
+        return_value=httpx.Response(
+            200,
+            json={"data": [{"date": "2026-12-11", "minute": "09:00:00"}], "status": 200},
+        )
+    )
+    client = FinMindClient(token="abc123")
+    await client.query_dataset(
+        dataset="TaiwanStockKBar",
+        data_id="2330",
+        start_date="2026-12-11",
+        period="60min",
+    )
+    assert dict(route.calls.last.request.url.params)["period"] == "60min"
+
+    await client.query_dataset(
+        dataset="TaiwanStockKBar", data_id="2330", start_date="2026-12-11"
+    )
+    assert "period" not in dict(route.calls.last.request.url.params)
+
+
+@pytest.mark.asyncio
+@respx.mock
 async def test_query_dataset_401_raises_auth_error():
     respx.get("https://api.finmindtrade.com/api/v4/data").mock(
         return_value=httpx.Response(

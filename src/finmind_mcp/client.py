@@ -59,8 +59,12 @@ class FinMindClient:
         data_id: Optional[str] = None,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
+        period: Optional[str] = None,
     ) -> list[dict[str, Any]]:
         """Call `/api/v4/data` and return the rows list.
+
+        `period` (K-bar interval, e.g. `5min`) is only sent when given; the API
+        accepts it on TaiwanStockKBar / TaiwanFuturesKBar only.
 
         Raises:
             AuthenticationError: 401 / illegal token
@@ -77,6 +81,8 @@ class FinMindClient:
             params["start_date"] = start_date
         if end_date:
             params["end_date"] = end_date
+        if period:
+            params["period"] = period
 
         data = await self._get_json("/v4/data", params)
         rows = data.get("data", []) if isinstance(data, dict) else []

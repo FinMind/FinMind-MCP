@@ -202,6 +202,13 @@ CASES: list[Case] = [
             min_rows=9,
         ),
     ),
+    # --- multi-interval K bars (/api/v4/data period) --------------------------
+    Case(
+        "R24", "多週期分 K（TaiwanStockKBar period）",
+        [Call("query_dataset", {"dataset": "TaiwanStockKBar", "data_id": "2330", "start_date": "2026-12-11", "period": "60min"})],
+        Check(columns=("minute", "open", "close"), contains=("09:00", "13:00", "14:30"), min_rows=6),
+        note="需 Sponsor token；60min 應為 6 列（09:00 ~ 13:00 五根 + 14:30 盤後定價）。",
+    ),
 ]
 
 

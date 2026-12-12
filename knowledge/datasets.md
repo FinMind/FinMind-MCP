@@ -135,7 +135,8 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Sponsor
 - **Required:** `dataset=TaiwanStockKBar`, `data_id` (股票代號), `start_date` (single day)
-- **Optional:** （無）
+- **Optional:** `period`（`1min` 預設 / `5min` / `10min` / `15min` / `30min` / `60min`，不收別名）
+- **多週期 K 棒（period）:** 會員等級與計次同 1 分 K；`minute` 為 K 棒起始時間。09:00 起對齊，13:30 那一根併入末根，14:30 盤後定價獨立一根（例：2330 `period=60min` 一日 6 根：09:00 ~ 13:00 五根 + 14:30）。不帶或 `1min` 與原本相同；清單外的值回 400
 - **Key columns:** date, minute, stock_id, open, high, low, close, volume
 - **描述:** 分鐘 K 線（單日，1 分鐘粒度）。個股資料區間 2019-01-01 ~ now；已知缺漏：2019-02-20、2019-02-21、2019-02-22 僅有加權指數 TAIEX 分 K、無個股資料，2019-05-16 個股僅有少數 ETF 的資料；上市股票部分時段逐筆缺漏、無法補齊：2022-03-01 ~ 2022-03-10 開盤後數段（最長約 2 分鐘）、2024-07-02 09:38:25 ~ 09:38:40、2024-07-03 09:00:11 ~ 09:00:22、2024-07-18 12:12:32 ~ 12:12:45、2026-03-10 11:19:45 ~ 11:19:55。**含已下市股票**。API 回傳完整交易時段（含上市櫃 14:30 盤後定價那一根、興櫃 13:30 ~ 15:00），與整日下載檔一致。**大盤分 K 請用 `TAIEX`**（舊的 `stock_id=001` 已移除）
 - **加權指數分 K:** `data_id="TAIEX"` 可取得臺灣加權股價指數的分 K，資料區間 **2005-01-03 ~ now**（比個股更長）；每個交易日 271 筆、涵蓋 09:00:00 ~ 13:30:00 每分鐘一筆，補行交易的星期六同樣有資料。指數本身沒有成交量，`volume` 固定為 0，`open` / `high` / `low` / `close` 為該分鐘內的指數值
@@ -554,7 +555,8 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Sponsor
 - **Required:** `dataset=TaiwanFuturesKBar`, `data_id` (期貨代號，如 `TX`), `start_date` (single day)
-- **Optional:** （無）
+- **Optional:** `period`（`1min` 預設 / `5min` / `10min` / `15min` / `30min` / `60min`，不收別名）
+- **多週期 K 棒（period）:** 會員等級與計次同 1 分 K；`minute` 為 K 棒起始時間。日盤 08:45 起對齊（`60min` 為 08:45 ~ 12:45），13:45 併入前一根；夜盤 15:00 起對齊並跨午夜，05:00 併入前一根
 - **Key columns:** date, futures_id, contract_date, minute, open, high, low, close, volume
 - **描述:** 期貨分鐘 K 線（單日，1 分鐘粒度），資料區間 2011-01-03 ~ now。必須帶 `data_id`，不帶 `data_id` 查整日全商品不開放，請改用下方整日下載
 - **Bulk download (Sponsor Pro):** `GET /api/v4/storage_objects?dataset=TaiwanFuturesKBar&date=YYYY-MM-DD` 一次取整日全部期貨商品的分 K parquet（signed URL，免逐檔查詢），最早 2011-01-03。此整日下載限 **Sponsor Pro**（與上方逐檔查詢的 Sponsor tier 不同）
