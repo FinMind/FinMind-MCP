@@ -234,6 +234,15 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Key columns:** buy, date, name, sell
 - **描述:** 整體市場三大法人買賣超
 
+### TaiwanStockTotalInstitutionalInvestorsTPEx
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Free
+- **Required:** `dataset=TaiwanStockTotalInstitutionalInvestorsTPEx`, `start_date`
+- **Optional:** `end_date`
+- **Key columns:** buy, date, name, sell
+- **描述:** 上櫃整體市場三大法人買賣金額；資料區間 2007-01-02 ~ now，星期一至五盤後更新。統計範圍為上櫃有價證券（含股票、權證、ETF、ETN、TDR、受益證券，不含可轉換公司債），`buy`/`sell` 單位為元；欄位與 `name` 值同上市版 TaiwanStockTotalInstitutionalInvestors，兩表可直接合併使用
+- **法人別（`name`）新舊制:** `Foreign_Investor`、`Investment_Trust`、`total` 全期間皆有；`Dealer` 只到 2014-11-28，2014-12-01 起拆成 `Dealer_self`（自行買賣）+ `Dealer_Hedging`（避險）；`Foreign_Dealer_Self` 2018-01-15 起才拆出，之前 `Foreign_Investor` 為外資合計。某分類在尚未實施的年代不會有對應列，並非缺漏。`total` 不含 `Foreign_Dealer_Self`（已計入自營商）；跨年代連續的「自營商合計」＝ `Dealer + Dealer_self + Dealer_Hedging`
+
 ### TaiwanStockShareholding
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Free(w/ data_id)
