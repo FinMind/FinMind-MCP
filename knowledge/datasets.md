@@ -210,6 +210,14 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Key columns:** TodayBalance, YesBalance, buy, date, name, Return, sell
 - **描述:** 整體市場融資融券
 
+### TaiwanStockTotalMarginPurchaseShortSaleTPEx
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Free
+- **Required:** `dataset=TaiwanStockTotalMarginPurchaseShortSaleTPEx`, `start_date`
+- **Optional:** `end_date`
+- **Key columns:** TodayBalance, YesBalance, buy, date, name, Return, sell
+- **描述:** 上櫃整體市場融資融券；資料區間 2003-08-01 ~ now，星期一至五盤後更新。數值為上櫃股票融資融券餘額表的合計列（涵蓋所有上櫃可信用交易標的，含 ETF、ETN）。`name` 為 `MarginPurchase`（融資，單位：張）、`ShortSale`（融券，單位：張）、`MarginPurchaseMoney`（融資金額，單位：元）；欄位與上市版 TaiwanStockTotalMarginPurchaseShortSale 相同，兩表可直接合併使用
+
 ### TaiwanStockInstitutionalInvestorsBuySell
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Free(w/ data_id)
