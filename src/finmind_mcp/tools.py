@@ -59,6 +59,10 @@ MAX_ROWS = 500
 STORAGE_DEFAULT_LIMIT = 20
 STORAGE_MAX_LIMIT = 500
 
+# /api/v4/data `period`: multi-interval K bars, only on these two datasets.
+KBAR_PERIOD_DATASETS = ("TaiwanStockKBar", "TaiwanFuturesKBar")
+KBAR_PERIODS = ("1min", "5min", "10min", "15min", "30min", "60min")
+
 PRICING_URL = "https://finmindtrade.com/analysis/#/Sponsor/sponsor"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -80,7 +84,12 @@ def tool_definitions() -> list[Tool]:
                 "通用 FinMind 資料查詢（呼叫 /api/v4/data）。輸入 dataset 名稱"
                 "（如 TaiwanStockPrice、TaiwanStockMonthRevenue）、股票代號 data_id 與"
                 " start_date（YYYY-MM-DD），回傳 markdown 表格。超過 500 列會截斷"
-                "並標註總列數。"
+                "並標註總列數。分 K（TaiwanStockKBar、TaiwanFuturesKBar）可帶 period"
+                " 取多週期 K 棒（1min 預設／5min／10min／15min／30min／60min），"
+                "會員等級與計次同 1 分 K；minute 為 K 棒起始時間。台股 09:00 起對齊、"
+                "13:30 併入末根、14:30 盤後定價獨立一根；期貨日盤 08:45 起對齊、"
+                "夜盤 15:00 起對齊並跨午夜，13:45／05:00 併入前一根。"
+                "其他 dataset 不可帶 period（參數不符時工具直接說明，不打 API）。"
             ),
             input_schema={
                 "type": "object",
@@ -100,6 +109,14 @@ def tool_definitions() -> list[Tool]:
                     "end_date": {
                         "type": "string",
                         "description": "查詢結束日 YYYY-MM-DD（可選）",
+                    },
+                    "period": {
+                        "type": "string",
+                        "enum": list(KBAR_PERIODS),
+                        "description": (
+                            "K 棒週期（可選，僅 TaiwanStockKBar / TaiwanFuturesKBar）；"
+                            "不帶即 1min"
+                        ),
                     },
                 },
                 "required": ["dataset"],
@@ -409,13 +426,27 @@ async def _query_dataset(client: FinMindClient, args: dict[str, Any]) -> str:
             f"`{dataset}` 不走 /api/v4/data（會回 422），請改用 `query_endpoint`，"
             f"endpoint=`{endpoint}`。參數規則：{ENDPOINTS[endpoint]['summary']}。"
         )
+    period = args.get("period")
+    if period not in (None, ""):
+        if dataset not in KBAR_PERIOD_DATASETS:
+            return (
+                f"`period` 只適用於 {'、'.join(KBAR_PERIOD_DATASETS)}，"
+                f"`{dataset}` 不可帶 period，請移除後再查。"
+            )
+        if period not in KBAR_PERIODS:
+            return (
+                f"不支援的 period `{period}`。可用：{', '.join(KBAR_PERIODS)}"
+                "（不帶即 1min）。"
+            )
     rows = await client.query_dataset(
         dataset=dataset,
         data_id=args.get("data_id"),
         start_date=args.get("start_date"),
         end_date=args.get("end_date"),
+        period=period or None,
     )
-    return _format_markdown_table(rows, title=dataset)
+    title = f"{dataset}（{period}）" if period else dataset
+    return _format_markdown_table(rows, title=title)
 
 
 def _list_datasets() -> str:

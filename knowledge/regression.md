@@ -462,3 +462,22 @@
 - Response 包含報告頁連結 `https://finmind.github.io/DataQuality/TaiwanStockPrice/` ✓
 - 表格含「檢測項目」「結果」，9 列 ✓
 - 不需 FINMIND_TOKEN ✓
+
+---
+
+### R24: 多週期分 K（TaiwanStockKBar period）
+
+**Query:** 「台積電 2026-12-11 的 60 分 K」
+
+**Expected tool call:**
+- tool: `query_dataset`
+- params:
+  - `dataset`: `TaiwanStockKBar`
+  - `data_id`: `2330`
+  - `start_date`: `2026-12-11`
+  - `period`: `60min`
+
+**Pass criteria:**
+- Tool called: `query_dataset` ✓
+- 表格含 `minute`、`open`、`close`，6 列（09:00 ~ 13:00 五根 + 14:30 盤後定價）✓
+- 需 Sponsor；token 不足時應回「需要 Sponsor」與升級連結 ✓

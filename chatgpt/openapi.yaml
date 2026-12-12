@@ -44,6 +44,15 @@ paths:
           schema:
             type: string
             format: date
+        - name: period
+          in: query
+          required: false
+          description: >-
+            K 棒週期，僅 TaiwanStockKBar / TaiwanFuturesKBar 可帶（其他 dataset 帶了回 400）。
+            不帶即 1min；minute 為 K 棒起始時間。
+          schema:
+            type: string
+            enum: [1min, 5min, 10min, 15min, 30min, 60min]
       responses:
         "200":
           description: 查詢成功
