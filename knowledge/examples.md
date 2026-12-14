@@ -545,3 +545,18 @@
 > 盤中零股 09:00~13:30；13:40 後含盤後零股（成交價、時間、最佳一檔委買委賣價為盤後零股，累計成交量為盤中＋盤後合計），開高低仍為盤中零股的值；`odd_lot_date` 是零股最近一次成交時間，`odd_lot_total_volume`、`odd_lot_buy_volume`、`odd_lot_sell_volume` 單位為**股**。`odd_lot_is_simulated` 為 true 時表示目前是零股試撮價，不是實際成交。
 
 若 `odd_lot_*` 欄位不存在，表示目前方案不含零股報價，請說明需 Sponsor Pro 並附升級連結 https://finmindtrade.com/analysis/#/Sponsor/sponsor 。興櫃股票的 `odd_lot_*` 為 null，指數（如 `001`）沒有零股欄位。
+
+---
+
+### Q29: 權證即時報價（taiwan_stock_tick_snapshot，帶權證代號）
+
+**User:** 「權證 030001 跟台積電現在多少」
+
+**Tool call:**
+- `query_endpoint(endpoint="taiwan_stock_tick_snapshot", data_id=["030001", "2330"])`（權證代號固定 6 碼英數，如 `030001`、`05170T`；可與個股混在同一個陣列，回傳順序同請求）
+
+**Response:** 權證列的欄位與個股相同（`stock_id` 為權證代號），照 Q23 的表格格式呈現即可。
+
+注意：
+- 權證一定要帶 `data_id`；不帶 `data_id` 查全部時**不含權證**。不知道權證代號時，先請使用者提供代號，不要自己猜。
+- 更新頻率：Sponsor 每 10 秒；Sponsor Pro 依權證活躍度分級——最近 300 秒內有成交每 1 秒、近 5 個交易日有成交每 5 秒、其餘每 10 秒，冷門權證的 `date` 可能落後幾秒屬正常。
