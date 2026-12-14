@@ -718,8 +718,9 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 ### taiwan_stock_tick_snapshot
 - **Endpoint:** `/api/v4/taiwan_stock_tick_snapshot`（dedicated；**不在** `/api/v4/data` 的 `dataset` enum 內，帶 `dataset=` 走通用路徑會被拒）
 - **Tier:** Sponsor
-- **Required:** `data_id` (股票代號；亦支援 3 碼指數代號如 `001` 加權指數)
-- **Optional:** `data_id` 可帶多個一次取得，或留空 `data_id=""` 一次取全部（2027-01-31 前）
+- **Required:** `data_id` (股票代號；亦支援 3 碼指數代號如 `001` 加權指數、6 碼權證代號如 `030001`、`05170T`)
+- **Optional:** `data_id` 可帶多個一次取得（個股、指數、權證可混在同一個 list，回傳順序同請求），或留空 `data_id=""` 一次取全部（2027-01-31 前；**不含權證**）
+- **權證:** `data_id` 帶權證代號（固定 6 碼英數，如 `030001`、`05170T`）即可查權證即時報價，欄位與個股相同；不帶 `data_id` 查全部時不含權證，權證一定要指定代號。更新頻率：Sponsor 每 10 秒；Sponsor Pro 依權證活躍度分級——最近 300 秒內有成交每 1 秒、近 5 個交易日有成交每 5 秒、其餘每 10 秒
 - **注意:** 依臺灣證券交易所規範，自 2027-02-01 起，台股即時報價 snapshot 每次請求最多 50 檔，且不再支援不帶 data_id 一次取得全部股票，請改為分批帶入 data_id（每次最多 50 檔）。
 - **Key columns:** close, high, low, open, volume, total_volume, change_price, change_rate, date, stock_id
 - **Sponsor Pro 額外欄位（盤中零股）:** Sponsor Pro 方案的回應另含上市櫃股票的盤中零股報價（盤中零股 09:00~13:30；13:40 後含盤後零股（成交價、時間、最佳一檔委買委賣價為盤後零股，累計成交量為盤中＋盤後合計）；`odd_lot_open` / `odd_lot_high` / `odd_lot_low` 仍為盤中零股的值，收盤後最佳一檔委買委賣量為 0）：`odd_lot_date`（零股最近成交時間）、`odd_lot_open` / `odd_lot_high` / `odd_lot_low` / `odd_lot_close`（零股開高低收）、`odd_lot_change_price`（零股漲跌）、`odd_lot_change_rate`（零股漲跌幅，單位 %）、`odd_lot_total_volume`（零股累計成交量，單位：股）、`odd_lot_buy_price` / `odd_lot_buy_volume`（零股最佳一檔委買價／委買量，量單位：股）、`odd_lot_sell_price` / `odd_lot_sell_volume`（零股最佳一檔委賣價／委賣量，量單位：股）、`odd_lot_is_simulated`（是否為零股試撮，布林值）。興櫃股票這些欄位為 null；指數（如 `001`）沒有零股欄位；Sponsor 方案的回應不含 `odd_lot_*` 欄位

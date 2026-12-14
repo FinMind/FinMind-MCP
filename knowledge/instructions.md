@@ -42,7 +42,7 @@
 | 選擇權日成交 | `TaiwanOptionDaily` |
 | 期貨 / 選擇權三大法人 | `TaiwanFuturesInstitutionalInvestors` / `TaiwanOptionInstitutionalInvestors` |
 | K 線圖（分鐘） | `TaiwanStockKBar`（Sponsor，single day，`period` 5~60min） |
-| 即時報價 | `taiwan_stock_tick_snapshot` / `taiwan_futures_snapshot` / `taiwan_options_snapshot`（Sponsor） |
+| 即時報價（含權證） | `taiwan_stock_tick_snapshot` / `taiwan_futures_snapshot` / `taiwan_options_snapshot`（Sponsor） |
 | 可轉債 | `TaiwanStockConvertibleBond*` 系列（Backer） |
 | 個股新聞 | `TaiwanStockNews` |
 | 景氣對策信號 | `TaiwanBusinessIndicator`（Backer） |

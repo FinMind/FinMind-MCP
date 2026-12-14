@@ -487,3 +487,41 @@ def test_default_download_dir_is_user_cache(monkeypatch):
     monkeypatch.delenv("FINMIND_DOWNLOAD_DIR", raising=False)
     path = storage.download_dir()
     assert path.parts[-2:] == ("finmind-mcp", "storage_objects")
+
+
+async def test_query_endpoint_snapshot_warrant_ids(monkeypatch):
+    # 6-char warrant codes (digits + trailing letter) pass local validation and
+    # are forwarded unchanged, mixed with stocks, in request order.
+    ids = ["030001", "2330", "05170T"]
+    err = endpoints.validate_params("taiwan_stock_tick_snapshot", {"data_id": ids})
+    assert err is None
+    fake = _install(
+        monkeypatch,
+        result=[{"stock_id": "030001"}, {"stock_id": "2330"}, {"stock_id": "05170T"}],
+    )
+    md = await tools.dispatch(
+        "query_endpoint", {"endpoint": "taiwan_stock_tick_snapshot", "data_id": ids}
+    )
+    assert fake.calls[0] == ("taiwan_stock_tick_snapshot", {"data_id": ids})
+    assert md.index("030001") < md.index("2330") < md.index("05170T")
+
+
+@respx.mock
+async def test_query_endpoint_warrant_ids_sent_as_repeated_key():
+    route = respx.get(f"{API}/taiwan_stock_tick_snapshot").mock(
+        return_value=httpx.Response(
+            200, json={"status": 200, "data": [{"stock_id": "05170T"}]}
+        )
+    )
+    await FinMindClient(token="t").query_endpoint(
+        "taiwan_stock_tick_snapshot", {"data_id": ["05170T", "030001"]}
+    )
+    assert route.calls.last.request.url.params.get_list("data_id") == [
+        "05170T",
+        "030001",
+    ]
+
+
+def test_tick_snapshot_description_mentions_warrants():
+    summary = endpoints.ENDPOINTS["taiwan_stock_tick_snapshot"]["summary"]
+    assert "權證" in summary and "不含權證" in summary
