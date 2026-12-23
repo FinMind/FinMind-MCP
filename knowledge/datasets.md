@@ -492,7 +492,7 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Required:** `dataset=TaiwanStockDividendResult`, `data_id` (股票代號), `start_date`
 - **Optional:** `end_date`
 - **Key columns:** date, stock_id, before_price, after_price, stock_and_cache_dividend, reference_price
-- **描述:** 除權除息結果（除權息前後股價、權息值）
+- **描述:** 除權除息結果（除權息前收盤價、交易所公布的除權息參考價與開盤競價基準、權息值；`stock_or_cache_dividend` 為字串：上市 權/息/權息，上櫃 除權/除息/除權息）
 
 ### TaiwanStockMonthRevenue
 - **Endpoint:** `/api/v4/data`
