@@ -1,4 +1,4 @@
-本文件列出 FinMind 支援的 dataset，涵蓋台股技術面 / 籌碼面 / 基本面 / 衍生性商品 / 即時資料 / 可轉債 / 國際市場 / 全球總經，共約 109 個。
+本文件列出 FinMind 支援的 dataset，涵蓋台股技術面 / 籌碼面 / 基本面 / 衍生性商品 / 即時資料 / 可轉債 / 國際市場 / 全球總經，共約 116 個。
 ChatGPT Custom GPT 與 MCP server 共用此文件作為 single source of truth。
 所有參數命名以 FinMind v4 API（`/api/v4/data`，少數 dedicated endpoint 另列）為準；日期格式一律 `YYYY-MM-DD`。
 
@@ -523,8 +523,8 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Tier:** Free
 - **Required:** `dataset=TaiwanStockDelisting`, `start_date`
 - **Optional:** `end_date`
-- **Key columns:** date, stock_id, stock_name
-- **描述:** 下市櫃公告
+- **Key columns:** date, stock_id, stock_name, market (`twse` 終止上市 / `tpex` 終止上櫃), reason (下市原因；僅終止上櫃提供，`twse` 為空字串), transfer_date (上櫃轉上市日；沒有轉市場為空字串), date_source (`official` 官方清單日期 / `estimated` 以最後交易日推估)
+- **描述:** 下市櫃公告；一個代號一列，同一代號多次終止時 `date` 為最後一次
 
 ### TaiwanStockMarketValueWeight
 - **Endpoint:** `/api/v4/data`
@@ -678,6 +678,22 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Optional:** `end_date`
 - **Key columns:** date, futures_id, contract_date, open, max, min, close
 - **描述:** 期貨價差行情（跨月價差）
+
+### TaiwanFuturesBlockTradingDailyReport
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Backer
+- **Required:** `dataset=TaiwanFuturesBlockTradingDailyReport`, `start_date` (single day)
+- **Optional:** `data_id` (期貨代碼，如 `TX`；省略則回傳當日全部商品)
+- **Key columns:** date, futures_id, contract_date, price, dealer_code, dealer_name, buy (買進口數), sell (賣出口數), trading_session (`position` 一般時段 / `after_market` 盤後時段)
+- **描述:** 期貨鉅額交易買賣日報表；每列是一家期貨商在一個契約、一個價位的買進與賣出口數合計，不是逐筆成交，同價位有多家買方或賣方時無法得知誰和誰成交。`dealer_code` 以 `999` 結尾、名稱帶「自營」為期貨商自營，其餘不能視為期貨商自己的部位。單次請求只提供一天資料，沒有鉅額交易的日子回傳空資料。資料區間 2026-12-24 ~ now
+
+### TaiwanOptionBlockTradingDailyReport
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Backer
+- **Required:** `dataset=TaiwanOptionBlockTradingDailyReport`, `start_date` (single day)
+- **Optional:** `data_id` (選擇權代碼，如 `TXO`；省略則回傳當日全部商品)
+- **Key columns:** date, option_id, contract_date, strike_price, call_put (`call` / `put`), price, dealer_code, dealer_name, buy (買進口數), sell (賣出口數), trading_session (`position` 一般時段 / `after_market` 盤後時段)
+- **描述:** 選擇權鉅額交易買賣日報表；每列是一家期貨商在一個契約、一個價位的買進與賣出口數合計，不是逐筆成交，同價位有多家買方或賣方時無法得知誰和誰成交。`dealer_code` 以 `999` 結尾、名稱帶「自營」為期貨商自營，其餘不能視為期貨商自己的部位。單次請求只提供一天資料，沒有鉅額交易的日子回傳空資料。資料區間 2026-12-24 ~ now
 
 ### TaiwanFuturesFinalSettlementPrice
 - **Endpoint:** `/api/v4/data`
@@ -845,6 +861,14 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Optional:** `start_date`
 - **Key columns:** stock_id, industry, sub_industry, date
 - **描述:** 產業鏈分類（上中下游）
+
+### TaiwanGoldSpotPrice
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Free(w/ data_id)
+- **Required:** `dataset=TaiwanGoldSpotPrice`, `data_id` (`AU9901` 臺銀金 / `AU9902` 一銀金), `start_date`
+- **Optional:** `end_date`；省略 `data_id` 時只回傳 `start_date` 當天全部商品（需 Backer 以上）
+- **Key columns:** date, stock_id, max, min, average_price (元／台錢), Trading_Volume (台錢), Trading_turnover (成交筆數)
+- **描述:** 台灣黃金現貨日成交資訊；沒有開盤價與收盤價，無成交的日子價量為 0。與國際金價 `GoldPrice` 不同。資料區間 2015-01-05 ~ now
 
 ## 國際市場
 
