@@ -691,9 +691,9 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Backer
 - **Required:** `dataset=TaiwanOptionBlockTradingDailyReport`, `start_date` (single day)
-- **Optional:** `data_id` (選擇權代碼，如 `TXO`；省略則回傳當日全部商品)
+- **Optional:** `data_id` (選擇權代碼，如 `TXO`；週選擇權要帶週選代碼如 `TX5`，帶 `TXO` 只回月選擇權；省略則回傳當日全部商品)
 - **Key columns:** date, option_id, contract_date, strike_price, call_put (`call` / `put`), price, dealer_code, dealer_name, buy (買進口數), sell (賣出口數), trading_session (`position` 一般時段 / `after_market` 盤後時段)
-- **描述:** 選擇權鉅額交易買賣日報表；每列是一家期貨商在一個契約、一個價位的買進與賣出口數合計，不是逐筆成交，同價位有多家買方或賣方時無法得知誰和誰成交。`dealer_code` 以 `999` 結尾、名稱帶「自營」為期貨商自營，其餘不能視為期貨商自己的部位。單次請求只提供一天資料，沒有鉅額交易的日子回傳空資料。資料區間 2026-12-24 ~ now
+- **描述:** 選擇權鉅額交易買賣日報表；每列是一家期貨商在一個契約、一個價位的買進與賣出口數合計，不是逐筆成交，同價位有多家買方或賣方時無法得知誰和誰成交。`dealer_code` 以 `999` 結尾、名稱帶「自營」為期貨商自營，其餘不能視為期貨商自己的部位。單次請求只提供一天資料，沒有鉅額交易的日子回傳空資料。週選擇權沿用期交所原始報表寫法：`option_id` 為週選代碼、`contract_date` 只有年月，如 `TX5`／`202612` 即 `TXO`／`202612W5`；`TX1`～`TX5`（週三到期）對應 `TXO`+`W1`～`W5`，`TXU`/`TXV`/`TXX`/`TXY`/`TXZ`（週五到期）對應 `TXO`+`F1`～`F5`。資料區間 2026-12-24 ~ now
 
 ### TaiwanFuturesFinalSettlementPrice
 - **Endpoint:** `/api/v4/data`
