@@ -24,6 +24,14 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Key columns:** industry_category, stock_id, stock_name, type, date
 - **描述:** 台股代號 / 中文名 / 產業別總覽
 
+### TaiwanStockIndustryCategoryHistory
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Free
+- **Required:** `dataset=TaiwanStockIndustryCategoryHistory`
+- **Optional:** `data_id`（省略回全部股票；本表無日期篩選，不需 `start_date`）
+- **Key columns:** stock_id, seq, stock_name, type, industry_category, start_date, end_date
+- **描述:** 產業類別歷程：每檔上市／上櫃／興櫃股票每段產業別的起訖日（上市、上櫃 2016-01-26 起，興櫃 2018-07-19 起）。start_date／end_date 是該段第一次／最後一次觀察到的日期，實際變更日落在上一段 end_date 之後、本段 start_date 之前（含）；每檔最後一段即現行分類。做回測時用來取得「當時」的產業別
+
 ### TaiwanStockInfoWithWarrant
 - **Endpoint:** `/api/v4/data`
 - **Tier:** Free
