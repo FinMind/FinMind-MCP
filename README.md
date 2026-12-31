@@ -150,3 +150,19 @@ python chatgpt/build_instructions.py
 ## License
 
 [Apache License 2.0](LICENSE)。
+
+## 資訊來源與使用規定 / Data Source & Usage Rules
+
+資訊來源：臺灣證券交易所「TWSE」、財團法人中華民國證券櫃檯買賣中心「TPEx」｜本資訊由芬麥數據股份有限公司處理提供
+
+1. 使用者須遵守臺灣證券交易所『交易資訊使用管理辦法』及財團法人中華民國證券櫃檯買賣中心『櫃檯買賣有價證券交易資訊使用管理辦法』等交易資訊管理相關規定。
+2. 所有資訊以臺灣證券交易所公告資料為準。
+
+詳見[免責聲明與資料授權](https://finmind.github.io/Disclaimer/)。
+
+Source: Taiwan Stock Exchange (TWSE), Taipei Exchange (TPEx) | This information is processed and provided by 芬麥數據股份有限公司 (FinMind)
+
+1. Users must comply with the TWSE Regulations Governing the Use of Trading Information, the Taipei Exchange Rules Governing Use of Trading Information on TPEx Securities Transactions, and other applicable rules on trading information.
+2. All information is subject to the data announced by the Taiwan Stock Exchange.
+
+See [Disclaimer & Data Licensing](https://finmind.github.io/en/Disclaimer/).
