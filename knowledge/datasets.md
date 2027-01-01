@@ -573,8 +573,9 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Tier:** Free(w/ data_id)
 - **Required:** `dataset=TaiwanFuturesDaily`, `data_id` (期貨代號，如 `TX`), `start_date`
 - **Optional:** `end_date`
-- **Key columns:** date, futures_id, contract_date, open, max, min, close, volume, settlement_price, open_interest
-- **描述:** 期貨日成交（含結算價、未平倉）
+- **Key columns:** date, futures_id, contract_date, open, max, min, close, volume, settlement_price, open_interest, trading_session, best_bid, best_ask
+- **描述:** 期貨日成交（含結算價、未平倉、最後最佳買賣價）
+- **最後最佳買賣價:** `best_bid`／`best_ask` 為該交易時段（`trading_session`：`position` 一般 / `after_market` 盤後）的最後最佳買價／賣價，`0` 代表該時段收盤時沒有報價，不是價格為 0；價差合約（`contract_date` 含兩個月份）的報價可能是負數，屬正常值
 
 ### TaiwanFuturesKBar
 - **Endpoint:** `/api/v4/data`
@@ -591,8 +592,9 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Tier:** Free(w/ data_id)
 - **Required:** `dataset=TaiwanOptionDaily`, `data_id` (選擇權代號，如 `TXO`), `start_date`
 - **Optional:** `end_date`
-- **Key columns:** date, option_id, contract_date, strike_price, call_put, open, max, min, close, volume
-- **描述:** 選擇權日成交（履約價、買賣權）
+- **Key columns:** date, option_id, contract_date, strike_price, call_put, open, max, min, close, volume, trading_session, best_bid, best_ask
+- **描述:** 選擇權日成交（履約價、買賣權、最後最佳買賣價）
+- **最後最佳買賣價:** `best_bid`／`best_ask` 為該交易時段（`trading_session`：`position` 一般 / `after_market` 盤後）的最後最佳買價／賣價，`0` 代表該時段收盤時沒有報價，不是價格為 0
 
 ### TaiwanFuturesTick
 - **Endpoint:** `/api/v4/data`
