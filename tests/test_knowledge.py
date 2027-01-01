@@ -25,6 +25,15 @@ def test_dataset_catalog_captures_tier_and_category():
     assert "Tier 說明" not in {rec["category"] for rec in by_name.values()}
 
 
+def test_dataset_catalog_includes_futures_basis():
+    by_name = {rec["name"]: rec for rec in knowledge.dataset_catalog()}
+    basis = by_name["TaiwanFuturesBasis"]
+    assert basis["tier"] == "Backer"
+    assert basis["category"] == by_name["TaiwanFuturesSpreadTrading"]["category"]
+    # 正負號定義必須寫明：標的 − 期貨
+    assert "標的收盤價 − 期貨結算價" in basis["desc"]
+
+
 def test_pricing_resource_is_registered_and_readable():
     uris = [str(r.uri) for r in knowledge.resource_definitions()]
     assert "finmind://pricing" in uris

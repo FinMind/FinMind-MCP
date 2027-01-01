@@ -1,4 +1,4 @@
-本文件列出 FinMind 支援的 dataset，涵蓋台股技術面 / 籌碼面 / 基本面 / 衍生性商品 / 即時資料 / 可轉債 / 國際市場 / 全球總經，共約 116 個。
+本文件列出 FinMind 支援的 dataset，涵蓋台股技術面 / 籌碼面 / 基本面 / 衍生性商品 / 即時資料 / 可轉債 / 國際市場 / 全球總經，共約 118 個。
 ChatGPT Custom GPT 與 MCP server 共用此文件作為 single source of truth。
 所有參數命名以 FinMind v4 API（`/api/v4/data`，少數 dedicated endpoint 另列）為準；日期格式一律 `YYYY-MM-DD`。
 
@@ -688,6 +688,14 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Optional:** `end_date`
 - **Key columns:** date, futures_id, contract_date, open, max, min, close
 - **描述:** 期貨價差行情（跨月價差）
+
+### TaiwanFuturesBasis
+- **Endpoint:** `/api/v4/data`
+- **Tier:** Backer
+- **Required:** `dataset=TaiwanFuturesBasis`, `start_date`
+- **Optional:** `data_id` (期貨代號，如 `TX`、`CDF`；省略則只回傳 `start_date` 單日的全部期貨), `end_date`
+- **Key columns:** date, futures_id, contract_date, underlying_id (標的代號，如 `TAIEX`、`2330`), underlying_price (標的收盤價), settlement_price (期貨結算價，到期日為最後結算價), basis (基差), basis_per (基差率，單位 %)
+- **描述:** 期貨標的價與基差。`basis` = 標的收盤價 − 期貨結算價，`basis_per` = 基差 ÷ 標的收盤價 × 100；市場口語的「正價差」（期貨高於現貨）時 `basis` 為**負**。現貨 13:30、期貨 13:45 收盤，基差包含這段時間的價格變動，需要同一時點比較可用分 K 自行計算。涵蓋 TX、MTX、TMF、TE、ZEF、TF、ZFF、GTF、XIF、股票期貨（含 ETF）；不含調整契約（如 `CD1`）、價差組合、夜盤，以及國外指數／匯率／商品期貨。資料區間 1999-01-05 ~ now：TX 1999-01-05 起；TE、TF 2005-01-03 起；GTF、XIF 2007-10-08 起；股票期貨 2010-01-25 起；其餘依商品上市日。標的或期貨沒有價格的日子沒有該列
 
 ### TaiwanFuturesBlockTradingDailyReport
 - **Endpoint:** `/api/v4/data`
