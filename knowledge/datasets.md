@@ -575,7 +575,7 @@ FinMind 會員方案由低到高為 **Free → Backer → Sponsor → Sponsor Pr
 - **Optional:** `end_date`
 - **Key columns:** date, futures_id, contract_date, open, max, min, close, volume, settlement_price, open_interest, trading_session, best_bid, best_ask
 - **描述:** 期貨日成交（含結算價、未平倉、最後最佳買賣價）
-- **最後最佳買賣價:** `best_bid`／`best_ask` 為該交易時段（`trading_session`：`position` 一般 / `after_market` 盤後）的最後最佳買價／賣價，`0` 代表該時段收盤時沒有報價，不是價格為 0；價差合約（`contract_date` 含兩個月份）的報價可能是負數，屬正常值
+- **最後最佳買賣價:** `best_bid`／`best_ask` 為該交易時段（`trading_session`：`position` 一般 / `after_market` 盤後）的最後最佳買價／賣價，單一月份合約的 `0` 代表該時段收盤時沒有報價；價差合約（`contract_date` 含兩個月份）的報價可能是負數或 0，都屬正常值，因此價差合約的 `0` 可能是沒有報價，也可能是報價 0
 
 ### TaiwanFuturesKBar
 - **Endpoint:** `/api/v4/data`
