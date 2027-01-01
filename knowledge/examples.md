@@ -91,18 +91,17 @@
 **User:** 「2330 最近一次除權息填息了嗎」
 
 **Tool call:**
-- `query_dataset(dataset="TaiwanStockDividendResult", data_id="2330", start_date="2025-01-01", end_date="2026-05-17")`
+- `query_dataset(dataset="TaiwanStockDividendResult", data_id="2330", start_date="2025-06-01", end_date="2025-09-30")`
+- `query_dataset(dataset="TaiwanStockPrice", data_id="2330", start_date="2025-09-16", end_date="2025-09-30")`
 
 **Response:**
-> 台積電 (2330) 最近一次除權息結果：
+> 台積電 (2330) 2025-09-16 除息結果：
 >
-> | date | before_price | after_price | stock_or_cache_dividend | max_price_today |
-> |------|--------------|-------------|--------------------------|------------------|
-> | 2025-09-12 | 1015 | 1001 | 14.0 | 1008 |
-> | 2025-09-15 | 1001 | 1001 | 0 | 1010 |
-> | 2025-09-22 | 1014 | 1014 | 0 | 1016 |
+> | date | before_price | after_price | stock_and_cache_dividend | stock_or_cache_dividend | open_price |
+> |------|--------------|-------------|--------------------------|--------------------------|------------|
+> | 2025-09-16 | 1255 | 1249.99 | 5.000017 | 息 | 1250 |
 >
-> 除息參考價 1001，於 2025-09-22 收盤 1014 完成填息（約 7 個交易日）。
+> 除息參考價 1249.99（交易所公布值，非實際成交價），除息當天收盤 1280，已高於除息前收盤 1255，當天就完成填息。
 
 ---
 
